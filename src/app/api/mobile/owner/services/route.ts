@@ -40,7 +40,7 @@ export async function POST(req: NextRequest) {
   const service = await prisma.service.create({
     data: {
       ...parsed.data,
-      imageUrl: parsed.data.imageUrl ?? null,
+      imageUrl: parsed.data.imageUrl ?? "",
     },
   });
   return NextResponse.json({ service }, { status: 201 });

@@ -35,7 +35,7 @@ export async function PATCH(
     where: { id },
     data: {
       ...parsed.data,
-      imageUrl: parsed.data.imageUrl ?? null,
+      imageUrl: parsed.data.imageUrl ?? "",
     },
   });
   return NextResponse.json({ service });
