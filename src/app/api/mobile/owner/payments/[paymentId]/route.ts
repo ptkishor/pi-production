@@ -16,12 +16,12 @@ const updatePaymentSchema = z.object({
 
 export async function PATCH(
   req: NextRequest,
-  context: { params: Promise<{ paymentId: string }> }
+  context: { params: { paymentId: string } }
 ) {
   const result = await requireOwnerAuth(req);
   if ("error" in result) return result.error;
 
-  const { paymentId } = await context.params;
+  const { paymentId } = context.params;
   const parsed = updatePaymentSchema.safeParse(await req.json());
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid payment update." }, { status: 400 });
@@ -49,12 +49,12 @@ export async function PATCH(
 
 export async function DELETE(
   req: NextRequest,
-  context: { params: Promise<{ paymentId: string }> }
+  context: { params: { paymentId: string } }
 ) {
   const result = await requireOwnerAuth(req);
   if ("error" in result) return result.error;
 
-  const { paymentId } = await context.params;
+  const { paymentId } = context.params;
   await prisma.payment.delete({ where: { id: paymentId } });
   return NextResponse.json({ ok: true, message: "Payment deleted." });
 }

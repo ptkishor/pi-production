@@ -4,12 +4,12 @@ import { requireOwnerAuth } from "@/lib/mobile-auth";
 
 export async function DELETE(
   req: NextRequest,
-  context: { params: Promise<{ id: string }> }
+  context: { params: { id: string } }
 ) {
   const result = await requireOwnerAuth(req);
   if ("error" in result) return result.error;
 
-  const { id } = await context.params;
+  const { id } = context.params;
   const client = await prisma.client.findUnique({ where: { id }, select: { id: true, userId: true } });
   if (!client) {
     return NextResponse.json({ error: "Client not found." }, { status: 404 });

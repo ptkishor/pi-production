@@ -4,12 +4,12 @@ import { requireOwnerAuth } from "@/lib/mobile-auth";
 
 export async function DELETE(
   req: NextRequest,
-  context: { params: Promise<{ galleryId: string }> }
+  context: { params: { galleryId: string } }
 ) {
   const result = await requireOwnerAuth(req);
   if ("error" in result) return result.error;
 
-  const { galleryId } = await context.params;
+  const { galleryId } = context.params;
   await prisma.$transaction([
     prisma.galleryItem.deleteMany({ where: { galleryId } }),
     prisma.gallery.delete({ where: { id: galleryId } }),

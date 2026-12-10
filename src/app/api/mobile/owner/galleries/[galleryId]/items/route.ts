@@ -25,12 +25,12 @@ const bulkItemsSchema = z.object({
 
 export async function POST(
   req: NextRequest,
-  context: { params: Promise<{ galleryId: string }> }
+  context: { params: { galleryId: string } }
 ) {
   const result = await requireOwnerAuth(req);
   if ("error" in result) return result.error;
 
-  const { galleryId } = await context.params;
+  const { galleryId } = context.params;
   const parsed = bulkItemsSchema.safeParse(await req.json());
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid gallery media items." }, { status: 400 });

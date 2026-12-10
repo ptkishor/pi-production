@@ -9,12 +9,12 @@ const statusSchema = z.object({
 
 export async function PATCH(
   req: NextRequest,
-  context: { params: Promise<{ id: string }> }
+  context: { params: { id: string } }
 ) {
   const result = await requireOwnerAuth(req);
   if ("error" in result) return result.error;
 
-  const { id } = await context.params;
+  const { id } = context.params;
   const parsed = statusSchema.safeParse(await req.json());
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid booking status." }, { status: 400 });

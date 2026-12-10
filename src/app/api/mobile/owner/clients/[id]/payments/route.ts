@@ -16,12 +16,12 @@ const paymentSchema = z.object({
 
 export async function POST(
   req: NextRequest,
-  context: { params: Promise<{ id: string }> }
+  context: { params: { id: string } }
 ) {
   const result = await requireOwnerAuth(req);
   if ("error" in result) return result.error;
 
-  const { id: clientId } = await context.params;
+  const { id: clientId } = context.params;
   const parsed = paymentSchema.safeParse(await req.json());
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid payment fields." }, { status: 400 });
