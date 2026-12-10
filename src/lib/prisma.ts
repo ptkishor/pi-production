@@ -6,4 +6,4 @@ export const db = g.prisma ?? new PrismaClient();
 
 if (process.env.NODE_ENV !== "production") g.prisma = db;
 
-export { prisma };
+export { db as prisma };
