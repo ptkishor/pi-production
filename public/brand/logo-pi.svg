@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F8F4ED" />
+      <stop offset="100%" stop-color="#E9DCC8" />
+    </linearGradient>
+  </defs>
+  <circle cx="60" cy="60" r="56" fill="url(#bg)" stroke="#C49A5A" stroke-width="4" />
+  <text
+    x="60"
+    y="78"
+    text-anchor="middle"
+    font-family="Georgia, 'Times New Roman', serif"
+    font-size="68"
+    fill="#8F2635"
+  >π</text>
+</svg>

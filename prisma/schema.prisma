@@ -1,0 +1,143 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+enum Role {
+  OWNER
+  CLIENT
+}
+
+enum MediaType {
+  IMAGE
+  YOUTUBE
+  VIMEO
+}
+
+enum BookingStatus {
+  NEW
+  CONTACTED
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PARTIAL
+  PAID
+  REFUNDED
+}
+
+enum Division {
+  PI
+  CINE_ISHANT
+  PRNX
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(CLIENT)
+  client       Client?
+  createdAt    DateTime @default(now())
+}
+
+model Client {
+  id        String    @id @default(cuid())
+  userId    String    @unique
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  phone     String?
+  eventType String?
+  eventDate DateTime?
+  location  String?
+  notes     String?
+  galleries Gallery[]
+  payments  Payment[]
+  bookings  Booking[]
+  createdAt DateTime  @default(now())
+}
+
+model Gallery {
+  id        String        @id @default(cuid())
+  clientId  String
+  client    Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  title     String
+  items     GalleryItem[]
+  createdAt DateTime      @default(now())
+}
+
+model GalleryItem {
+  id        String    @id @default(cuid())
+  galleryId String
+  gallery   Gallery   @relation(fields: [galleryId], references: [id], onDelete: Cascade)
+  type      MediaType
+  url       String // Blob URL for images, full watch URL for YouTube/Vimeo
+  caption   String?
+  sortOrder Int       @default(0)
+}
+
+model Payment {
+  id         String        @id @default(cuid())
+  clientId   String
+  client     Client        @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  title      String // e.g. "Wedding package – advance"
+  amount     Int // in INR rupees
+  paidAmount Int           @default(0)
+  status     PaymentStatus @default(PENDING)
+  dueDate    DateTime?
+  method     String? // UPI / bank / cash
+  reference  String?
+  note       String?
+  createdAt  DateTime      @default(now())
+}
+
+model Service {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  title       String
+  description String
+  imageUrl    String
+  sortOrder   Int     @default(0)
+  active      Boolean @default(true)
+}
+
+model PortfolioItem {
+  id            String    @id @default(cuid())
+  title         String
+  category      String // Weddings, Pre-Weddings, Events, Commercial Shoots, Brand Films, Car Delivery, Photography, Cinematography
+  division      Division  @default(PI)
+  type          MediaType
+  url           String
+  thumbnailUrl  String?
+  isPlaceholder Boolean   @default(true)
+  featured      Boolean   @default(false)
+  sortOrder     Int       @default(0)
+  createdAt     DateTime  @default(now())
+}
+
+model Booking {
+  id        String        @id @default(cuid())
+  name      String
+  phone     String
+  eventType String
+  eventDate DateTime
+  location  String
+  message   String?
+  status    BookingStatus @default(NEW)
+  clientId  String?
+  client    Client?       @relation(fields: [clientId], references: [id])
+  createdAt DateTime      @default(now())
+}
+
+model SiteSetting {
+  key   String @id // heroImage1, heroImage2, cineIshantImage, prnxImage, instagram, facebook, youtube, cineInstagram, prnxInstagram
+  value String
+}
