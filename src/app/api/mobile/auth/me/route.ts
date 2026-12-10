@@ -1,11 +1,17 @@
-import { corsOptions, getMobileUser, jsonErr, jsonOk } from "@/lib/mobile-auth";
+import { NextRequest, NextResponse } from "next/server";
+import { requireMobileAuth } from "@/lib/mobile-auth";
 
-export function OPTIONS() {
-  return corsOptions();
-}
+export async function GET(req: NextRequest) {
+  const result = await requireMobileAuth(req);
+  if ("error" in result) return result.error;
 
-export async function GET(req: Request) {
-  const user = await getMobileUser(req);
-  if (!user) return jsonErr("Unauthorised", 401);
-  return jsonOk({ user });
+  return NextResponse.json({
+    user: {
+      id: result.auth.userId,
+      email: result.auth.email,
+      name: result.auth.name,
+      role: result.auth.role,
+      clientId: result.auth.clientId,
+    },
+  });
 }
